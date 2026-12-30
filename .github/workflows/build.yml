@@ -18,13 +18,20 @@ jobs:
 
       - name: Clone iOS SDK
         run: |
-          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 https://github.com/owngoal-dev/iOS-SDKs.git sdk
+          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 https://github.com sdk
           SDK_PATH=$(find sdk -maxdepth 2 -name "iPhoneOS*.sdk" | head -n 1)
           echo "SDK_PATH=$SDK_PATH" >> $GITHUB_ENV
 
       - name: Cross-compile .ios.dylib
         run: |
           mkdir -p build
+          SRC_FILE=$(find . -maxdepth 3 -not -path './sdk/*' -iname "*.m" -o -not -path './sdk/*' -iname "*.mm" | head -n 1)
+          if [ -z "$SRC_FILE" ]; then
+            echo "No .m or .mm file found. Files in repo:"
+            find . -maxdepth 3 -not -path '*/.*' -not -path './sdk*'
+            exit 1
+          fi
+          echo "Compiling $SRC_FILE"
           clang -target arm64-apple-ios15.0 \
             -isysroot "$SDK_PATH" \
             -dynamiclib \
@@ -33,7 +40,7 @@ jobs:
             -framework QuartzCore \
             -fuse-ld=lld \
             -Wl,-install_name,@rpath/custom.force120hz.ios.dylib \
-            Force120Hz.m \
+            "$SRC_FILE" \
             -o build/custom.force120hz.ios.dylib
 
       - name: Package .geode file
