@@ -15,13 +15,14 @@ jobs:
       - name: Compile Dylib
         run: |
           SDK=$(find /tmp/sdk -maxdepth 2 -type d -name "iPhoneOS*.sdk" | head -n 1)
-          echo "Using SDK: $SDK"
           clang -target arm64-apple-ios15.0 \
             -isysroot "$SDK" \
             -F"$SDK/System/Library/Frameworks" \
             -L"$SDK/usr/lib" \
             -fuse-ld=lld \
             -dynamiclib \
+            -Wl,-install_name,@rpath/Force120Hz.dylib \
+            -Wl,-headerpad_max_install_names \
             -lobjc \
             -framework Foundation -framework QuartzCore \
             -fobjc-arc \
