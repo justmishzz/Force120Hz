@@ -1,0 +1,19 @@
+name: Build Force120Hz Dylib
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Dylib
+        run: |
+          clang -dynamiclib -arch arm64 \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -miphoneos-version-min=15.0 \
+            -framework Foundation -framework QuartzCore \
+            -fobjc-arc \
+            Force120Hz.m -o Force120Hz.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Force120Hz
+          path: Force120Hz.dylib
