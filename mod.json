@@ -1,0 +1,11 @@
+{
+	"geode": "6.2.0",
+	"gd": {
+		"ios": "*"
+	},
+	"version": "v1.0.0",
+	"id": "custom.force120hz",
+	"name": "Force120Hz",
+	"developer": "custom",
+	"description": "Unlocks 120Hz ProMotion on iOS without screen recording."
+}
