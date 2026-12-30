@@ -8,9 +8,10 @@ jobs:
       - name: Install compiler
         run: sudo apt-get update && sudo apt-get install -y clang lld
       - name: Download iOS SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          REPO="owngoal-dev/iOS-SDKs.git"
-          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 "https://github.com{REPO}" /tmp/sdk
+          gh repo clone owngoal-dev/iOS-SDKs /tmp/sdk -- --depth 1 --single-branch --branch sdk/iPhoneOS18.5
       - name: Compile Dylib
         run: |
           SDK=$(find /tmp/sdk -maxdepth 2 -type d -name "iPhoneOS*.sdk" | head -n 1)
