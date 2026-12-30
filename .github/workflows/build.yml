@@ -15,8 +15,11 @@ jobs:
         run: |
           clang -target arm64-apple-ios15.0 \
             -isysroot /tmp/sdk \
+            -F/tmp/sdk/System/Library/Frameworks \
+            -L/tmp/sdk/usr/lib \
             -fuse-ld=lld \
             -dynamiclib \
+            -lobjc \
             -framework Foundation -framework QuartzCore \
             -fobjc-arc \
             Force120Hz.m -o Force120Hz.dylib
