@@ -10,13 +10,15 @@ jobs:
       - name: Download iOS SDK
         run: |
           git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 \
-            https://github.com/owngoal-dev/iOS-SDKs.git /tmp/sdk
+            https://github.com /tmp/sdk
       - name: Compile Dylib
         run: |
+          SDK=$(find /tmp/sdk -maxdepth 2 -type d -name "iPhoneOS*.sdk" | head -n 1)
+          echo "Using SDK: $SDK"
           clang -target arm64-apple-ios15.0 \
-            -isysroot /tmp/sdk \
-            -F/tmp/sdk/System/Library/Frameworks \
-            -L/tmp/sdk/usr/lib \
+            -isysroot "$SDK" \
+            -F"$SDK/System/Library/Frameworks" \
+            -L"$SDK/usr/lib" \
             -fuse-ld=lld \
             -dynamiclib \
             -lobjc \
