@@ -18,8 +18,7 @@ jobs:
 
       - name: Clone iOS SDK
         run: |
-          REPO_URL="https://github.com"
-          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 "$REPO_URL" sdk
+          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 "${{ github.server_url }}/owngoal-dev/iOS-SDKs.git" sdk
           SDK_PATH=$(find sdk -maxdepth 2 -name "iPhoneOS*.sdk" | head -n 1)
           echo "SDK_PATH=$SDK_PATH" >> $GITHUB_ENV
 
