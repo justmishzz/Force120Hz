@@ -1,33 +1,49 @@
-name: Build Force120Hz Dylib
-on: [push]
+name: Build Force120Hz Geode Mod
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - name: Install compiler
-        run: sudo apt-get update && sudo apt-get install -y clang lld
-      - name: Download iOS SDK
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Clang, LLD, and Zip
         run: |
-          gh repo clone owngoal-dev/iOS-SDKs /tmp/sdk -- --depth 1 --single-branch --branch sdk/iPhoneOS18.5
-      - name: Compile Dylib
+          sudo apt-get update
+          sudo apt-get install -y clang lld zip git
+
+      - name: Clone iOS SDK
         run: |
-          SDK=$(find /tmp/sdk -maxdepth 2 -type d -name "iPhoneOS*.sdk" | head -n 1)
+          git clone --depth 1 https://github.com sdk
+          SDK_PATH=$(find sdk -maxdepth 2 -name "iPhoneOS*.sdk" | head -n 1)
+          echo "SDK_PATH=$SDK_PATH" >> $GITHUB_ENV
+
+      - name: Cross-compile .ios.dylib
+        run: |
+          mkdir -p build
           clang -target arm64-apple-ios15.0 \
-            -isysroot "$SDK" \
-            -F"$SDK/System/Library/Frameworks" \
-            -L"$SDK/usr/lib" \
-            -fuse-ld=lld \
+            -isysroot "$SDK_PATH" \
             -dynamiclib \
-            -Wl,-install_name,@rpath/Force120Hz.dylib \
-            -Wl,-headerpad_max_install_names \
-            -lobjc \
-            -framework Foundation -framework QuartzCore \
             -fobjc-arc \
-            Force120Hz.m -o Force120Hz.dylib
-      - uses: actions/upload-artifact@v5
+            -framework Foundation \
+            -framework QuartzCore \
+            -fuse-ld=lld \
+            -Wl,-install_name,@rpath/custom.force120hz.ios.dylib \
+            src/main.mm \
+            -o build/custom.force120hz.ios.dylib
+
+      - name: Package .geode file
+        run: |
+          cp mod.json build/
+          cd build
+          zip -r custom.force120hz.geode mod.json custom.force120hz.ios.dylib
+
+      - name: Upload .geode Artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: Force120Hz
-          path: Force120Hz.dylib
+          name: Force120Hz-Geode-Mod
+          path: build/custom.force120hz.geode
