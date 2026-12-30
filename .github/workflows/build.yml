@@ -1,21 +1,36 @@
-yaml
-      - name: Cross-compile .ios.dylib
+name: Build Force120Hz Geode Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang lld zip git
+
+      - name: Clone iOS SDK
+        run: |
+          git clone --depth 1 --single-branch --branch sdk/iPhoneOS18.5 "${{ github.server_url }}/owngoal-dev/iOS-SDKs.git" sdk
+          echo "SDK_PATH=$(find sdk -maxdepth 2 -name 'iPhoneOS*.sdk' | head -n 1)" >> $GITHUB_ENV
+
+      - name: Compile dylib
         run: |
           mkdir -p build
           SRC_FILE=$(find . -maxdepth 3 -not -path './sdk/*' \( -iname "*.m" -o -iname "*.mm" \) | head -n 1)
-          if [ -z "$SRC_FILE" ]; then
-            echo "No .m or .mm file found. Files in repo:"
-            find . -maxdepth 3 -not -path '*/.*' -not -path './sdk*'
-            exit 1
-          fi
           echo "Compiling $SRC_FILE"
-          clang++ -target arm64-apple-ios15.0 \
-            -isysroot "$SDK_PATH" \
-            -dynamiclib \
-            -fobjc-arc \
-            -framework Foundation \
-            -framework QuartzCore \
-            -fuse-ld=lld \
-            -Wl,-install_name,@rpath/custom.force120hz.ios.dylib \
-            "$SRC_FILE" \
-            -o build/custom.force120hz.ios.dylib
+          clang++ -target arm64-apple-ios15.0 -isysroot "$SDK_PATH" -dynamiclib -fobjc-arc -fno-exceptions -framework Foundation -framework QuartzCore -fuse-ld=lld -Wl,-install_name,@rpath/custom.force120hz.ios.dylib "$SRC_FILE" -o build/custom.force120hz.ios.dylib
+
+      - name: Package geode
+        run: |
+          cp mod.json build/
+          cd build && zip -r custom.force120hz.geode mod.json custom.force120hz.ios.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Force120Hz-Geode-Mod
+          path: build/custom.force120hz.geode
