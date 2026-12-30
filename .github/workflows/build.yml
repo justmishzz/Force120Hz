@@ -2,7 +2,8 @@ name: Build Force120Hz Dylib
 on: [push]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
+-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile Dylib
